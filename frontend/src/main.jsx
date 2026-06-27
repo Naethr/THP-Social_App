@@ -1,9 +1,8 @@
 import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { Provider, useDispatch, useSelector } from "react-redux";
+import { Provider, useAtomValue, useSetAtom } from "jotai";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
-import { store } from "./app/store";
-import { restoreSession } from "./features/auth/authSlice";
+import { authAtom, restoreSessionAtom } from "./atoms/authAtoms";
 import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
@@ -15,7 +14,7 @@ import AppErrorBoundary from "./components/AppErrorBoundary";
 import "./styles.css";
 
 const GuestRoute = ({ children }) => {
-  const { user, initialized } = useSelector((state) => state.auth);
+  const { user, initialized } = useAtomValue(authAtom);
 
   if (!initialized) return <main className="container">Loading...</main>;
   if (user) return <Navigate to="/" replace />;
@@ -24,11 +23,13 @@ const GuestRoute = ({ children }) => {
 };
 
 const App = () => {
-  const dispatch = useDispatch();
+  const restoreSession = useSetAtom(restoreSessionAtom);
 
   useEffect(() => {
-    dispatch(restoreSession());
-  }, [dispatch]);
+    restoreSession().catch(() => {
+      // Invalid persisted sessions are cleared by the auth atom.
+    });
+  }, [restoreSession]);
 
   return (
     <BrowserRouter>
@@ -46,7 +47,7 @@ const App = () => {
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Provider store={store}>
+    <Provider>
       <AppErrorBoundary>
         <App />
       </AppErrorBoundary>

@@ -1,35 +1,44 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useParams } from "react-router";
 import PostList from "../components/PostList";
-import { fetchPosts } from "../features/posts/postsSlice";
-import { apiRequest } from "../services/apiClient";
+import { clearPostsAtom, fetchPostsAtom, postsAtom } from "../atoms/postsAtoms";
+import { fetchPublicProfileAtom, profileAtom } from "../atoms/profileAtoms";
 
 const UserProfile = () => {
   const { username } = useParams();
-  const dispatch = useDispatch();
-  const posts = useSelector((state) => state.posts.items);
-  const [profile, setProfile] = useState(null);
-  const [error, setError] = useState("");
+  const {
+    items: posts,
+    loading: postsLoading,
+    error: postsError
+  } = useAtomValue(postsAtom);
+  const {
+    publicUser: profile,
+    loading: profileLoading,
+    error: profileError
+  } = useAtomValue(profileAtom);
+  const clearPosts = useSetAtom(clearPostsAtom);
+  const fetchPublicProfile = useSetAtom(fetchPublicProfileAtom);
+  const fetchPosts = useSetAtom(fetchPostsAtom);
 
   useEffect(() => {
     const loadUser = async () => {
       try {
-        setError("");
-        const user = await apiRequest(`/api/users/by-username/${username}`);
-        setProfile(user);
-        dispatch(fetchPosts(`?user.id=${user.id}&_sort=created_at:desc`));
-      } catch (err) {
-        setError(err.message);
+        clearPosts();
+        const user = await fetchPublicProfile(username);
+        await fetchPosts(`?user.id=${user.id}&_sort=created_at:desc`);
+      } catch {
+        // The feature atoms own the visible error messages.
       }
     };
 
     loadUser();
-  }, [dispatch, username]);
+  }, [clearPosts, fetchPosts, fetchPublicProfile, username]);
 
   return (
     <main className="container">
-      {error && <p className="error">{error}</p>}
+      {(profileLoading || postsLoading) && <p className="status">Loading profile...</p>}
+      {(profileError || postsError) && <p className="error">{profileError || postsError}</p>}
       {profile && (
         <>
           <section className="panel public-profile">

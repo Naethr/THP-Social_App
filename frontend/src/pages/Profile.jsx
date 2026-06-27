@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchProfile, updateProfile } from "../features/profile/profileSlice";
+import { useAtomValue, useSetAtom } from "jotai";
+import { authAtom } from "../atoms/authAtoms";
+import { fetchProfileAtom, profileAtom, updateProfileAtom } from "../atoms/profileAtoms";
 
 const Profile = () => {
-  const dispatch = useDispatch();
-  const currentUser = useSelector((state) => state.auth.user);
-  const { user, loading, error } = useSelector((state) => state.profile);
+  const currentUser = useAtomValue(authAtom).user;
+  const { user, loading, error } = useAtomValue(profileAtom);
+  const fetchProfile = useSetAtom(fetchProfileAtom);
+  const updateProfile = useSetAtom(updateProfileAtom);
   const [form, setForm] = useState({ username: "", description: "" });
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchProfile());
-  }, [dispatch]);
+    fetchProfile().catch(() => {});
+  }, [fetchProfile]);
 
   useEffect(() => {
     const source = user || currentUser;
@@ -24,7 +26,7 @@ const Profile = () => {
     event.preventDefault();
     setSaved(false);
     try {
-      await dispatch(updateProfile({ id: currentUser.id, ...form })).unwrap();
+      await updateProfile({ id: currentUser.id, ...form });
       setSaved(true);
     } catch {
       setSaved(false);

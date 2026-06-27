@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { createPost } from "../features/posts/postsSlice";
+import { useSetAtom } from "jotai";
+import { createPostAtom } from "../atoms/postsAtoms";
 
 const PostForm = () => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.auth.user);
+  const createPost = useSetAtom(createPostAtom);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
 
@@ -18,7 +17,7 @@ const PostForm = () => {
     }
 
     try {
-      await dispatch(createPost({ text, user: user.id })).unwrap();
+      await createPost(text.trim());
       setText("");
     } catch (err) {
       setError(err.message);

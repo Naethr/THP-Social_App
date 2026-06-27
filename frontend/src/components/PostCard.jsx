@@ -2,11 +2,11 @@ import { Link } from "react-router";
 
 const formatLikes = (value) => {
   const count = value ?? 0;
-  return `${count} ${count === 1 ? "like" : "likes"}`;
+  return `${count} ${count <= 1 ? "like" : "likes"}`;
 };
 
 const PostCard = ({ post, currentUser, onLike, onDelete }) => {
-  const liked = post.users_likes.includes(currentUser.id);
+  const liked = (post.users_likes || []).includes(currentUser.id);
   const ownPost = post.user.id === currentUser.id;
 
   return (

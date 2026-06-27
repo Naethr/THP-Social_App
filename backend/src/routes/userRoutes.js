@@ -22,6 +22,18 @@ router.get("/by-username/:username", authMiddleware, (req, res) => {
   return res.json(user);
 });
 
+router.get("/:id", authMiddleware, (req, res) => {
+  const user = db.get("SELECT id, username, description FROM users WHERE id = ?", [
+    Number(req.params.id)
+  ]);
+
+  if (!user) {
+    return res.status(404).json({ error: "User not found" });
+  }
+
+  return res.json(user);
+});
+
 router.put("/:id", authMiddleware, (req, res) => {
   const requestedId = Number(req.params.id);
   const username = normalize(req.body.username);

@@ -16,22 +16,29 @@ export const setStoredToken = (token) => {
       localStorage.removeItem("jwt");
     }
   } catch {
-    // If storage is unavailable, Redux still keeps the current in-memory session.
+    // The Jotai auth state still keeps the current in-memory session.
   }
 };
 
-export const apiRequest = async (path, options = {}) => {
-  const token = options.token ?? getStoredToken();
+export const apiRequest = async (
+  path,
+  {
+    token = getStoredToken(),
+    body,
+    headers: customHeaders,
+    ...requestOptions
+  } = {}
+) => {
   const headers = {
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(body ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...options.headers
+    ...customHeaders
   };
 
   const response = await fetch(`${API_URL}${path}`, {
-    ...options,
+    ...requestOptions,
     headers,
-    body: options.body ? JSON.stringify(options.body) : undefined
+    body: body ? JSON.stringify(body) : undefined
   });
 
   if (response.status === 204) {
@@ -41,7 +48,9 @@ export const apiRequest = async (path, options = {}) => {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || "Request failed");
+    const error = new Error(data.error || `Request failed with status ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
 
   return data;

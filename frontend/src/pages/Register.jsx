@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAtomValue, useSetAtom } from "jotai";
 import { useNavigate } from "react-router";
-import { register } from "../features/auth/authSlice";
+import { authAtom, registerAtom } from "../atoms/authAtoms";
 
 const Register = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const authError = useSelector((state) => state.auth.error);
+  const { error: authError, loading } = useAtomValue(authAtom);
+  const register = useSetAtom(registerAtom);
   const [form, setForm] = useState({ username: "", email: "", password: "" });
 
   const handleChange = (event) => {
@@ -16,7 +16,7 @@ const Register = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      await dispatch(register(form)).unwrap();
+      await register(form);
       navigate("/");
     } catch {
       // The auth slice owns the visible error message.
@@ -41,7 +41,7 @@ const Register = () => {
           <input id="password" name="password" type="password" value={form.password} onChange={handleChange} />
         </div>
         {authError && <p className="error">{authError}</p>}
-        <button type="submit" className="button">Create account</button>
+        <button type="submit" className="button" disabled={loading}>Create account</button>
       </form>
     </main>
   );

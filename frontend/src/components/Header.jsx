@@ -1,16 +1,20 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useAtomValue, useSetAtom } from "jotai";
 import { Link, useNavigate } from "react-router";
-import { logout } from "../features/auth/authSlice";
-import { clearPosts } from "../features/posts/postsSlice";
+import { authAtom, logoutAtom } from "../atoms/authAtoms";
+import { clearPostsAtom } from "../atoms/postsAtoms";
+import { clearProfilesAtom } from "../atoms/profileAtoms";
 
 const Header = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const user = useSelector((state) => state.auth.user);
+  const user = useAtomValue(authAtom).user;
+  const logout = useSetAtom(logoutAtom);
+  const clearPosts = useSetAtom(clearPostsAtom);
+  const clearProfiles = useSetAtom(clearProfilesAtom);
 
   const handleLogout = () => {
-    dispatch(logout());
-    dispatch(clearPosts());
+    logout();
+    clearPosts();
+    clearProfiles();
     navigate("/");
   };
 

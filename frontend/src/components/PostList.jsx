@@ -1,10 +1,12 @@
-import { useDispatch, useSelector } from "react-redux";
-import { deletePost, togglePostLike } from "../features/posts/postsSlice";
+import { useAtomValue, useSetAtom } from "jotai";
+import { authAtom } from "../atoms/authAtoms";
+import { deletePostAtom, togglePostLikeAtom } from "../atoms/postsAtoms";
 import PostCard from "./PostCard";
 
 const PostList = ({ posts }) => {
-  const dispatch = useDispatch();
-  const currentUser = useSelector((state) => state.auth.user);
+  const currentUser = useAtomValue(authAtom).user;
+  const togglePostLike = useSetAtom(togglePostLikeAtom);
+  const deletePost = useSetAtom(deletePostAtom);
 
   if (!posts.length) {
     return (
@@ -23,8 +25,8 @@ const PostList = ({ posts }) => {
           key={post.id}
           post={post}
           currentUser={currentUser}
-          onLike={(selectedPost) => dispatch(togglePostLike({ post: selectedPost, userId: currentUser.id }))}
-          onDelete={(postId) => dispatch(deletePost(postId))}
+          onLike={(selectedPost) => togglePostLike(selectedPost).catch(() => {})}
+          onDelete={(postId) => deletePost(postId).catch(() => {})}
         />
       ))}
     </section>
