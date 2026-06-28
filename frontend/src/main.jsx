@@ -11,7 +11,17 @@ import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import UserProfile from "./pages/UserProfile";
 import AppErrorBoundary from "./components/AppErrorBoundary";
+import PwaInstallPrompt from "./components/PwaInstallPrompt";
+import RouteVisitTracker from "./components/RouteVisitTracker";
+import { registerSW } from "virtual:pwa-register";
 import "./styles.css";
+
+registerSW({
+  immediate: true,
+  onRegisterError(error) {
+    console.error("Service worker registration failed", error);
+  }
+});
 
 const GuestRoute = ({ children }) => {
   const { user, initialized } = useAtomValue(authAtom);
@@ -33,6 +43,7 @@ const App = () => {
 
   return (
     <BrowserRouter>
+      <RouteVisitTracker />
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -41,6 +52,7 @@ const App = () => {
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="/user/:username" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
       </Routes>
+      <PwaInstallPrompt />
     </BrowserRouter>
   );
 };

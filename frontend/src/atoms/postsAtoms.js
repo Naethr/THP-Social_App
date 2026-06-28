@@ -1,5 +1,7 @@
 import { atom } from "jotai";
 import { getPosts, publishPost, removePost, toggleLike } from "../services/postsApi";
+import { authAtom } from "./authAtoms";
+import { recordPostCreationAtom } from "./pwaAtoms";
 
 export const postsAtom = atom({
   items: [],
@@ -35,12 +37,18 @@ export const fetchPostsAtom = atom(null, async (_get, set, params = "") => {
   }
 });
 
-export const createPostAtom = atom(null, async (_get, set, text) => {
+export const createPostAtom = atom(null, async (get, set, text) => {
   const post = await runPostAction(set, () => publishPost(text));
   set(postsAtom, (state) => ({
     ...state,
     items: [post, ...state.items]
   }));
+
+  const user = get(authAtom).user;
+  if (user) {
+    set(recordPostCreationAtom, user.id);
+  }
+
   return post;
 });
 

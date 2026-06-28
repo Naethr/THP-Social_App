@@ -404,6 +404,40 @@ textarea {
   margin-bottom: 1rem;
 }
 
+.pwa-install-prompt {
+  position: fixed;
+  right: max(1rem, calc((100vw - 980px) / 2));
+  bottom: 1rem;
+  z-index: 10;
+  display: grid;
+  width: min(430px, calc(100vw - 2rem));
+  gap: 1rem;
+  border: 1px solid rgba(37, 109, 90, 0.3);
+  border-radius: 18px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 24px 64px -28px rgba(23, 76, 63, 0.62);
+  backdrop-filter: blur(18px);
+}
+
+.pwa-install-title {
+  margin-bottom: 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 820;
+}
+
+.pwa-install-copy {
+  margin-bottom: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.pwa-install-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
 @keyframes post-enter {
   from {
     opacity: 0;
@@ -451,6 +485,10 @@ textarea {
   }
 
   .post-actions .button {
+    width: auto;
+  }
+
+  .pwa-install-actions button {
     width: auto;
   }
 }
